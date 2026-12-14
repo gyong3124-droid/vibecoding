@@ -1,0 +1,35 @@
+    <!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>중앙고등학교 바이브코딩</title>
+  <style>
+    body {
+      display: grid;
+      place-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      font-family: sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>중앙고등학교 바이브코딩 시작!</h1>
+    <p>내 이름: [홍길동]</p>
+    <button type="button">오늘의 각오</button>
+    <p id="count">누른 횟수: 0회</p>
+  </main>
+  <script>
+    let clicks = 0;
+    document.querySelector("button").addEventListener("click", () => {
+      clicks++;
+      document.getElementById("count").textContent = `누른 횟수: ${clicks}회`;
+    });
+  </script>
+</body>
+</html>
