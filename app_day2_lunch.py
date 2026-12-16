@@ -10,58 +10,80 @@ APP = r"""
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#20283b;background:#f5f7fc}
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#232944;background:#f6f7ff}
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#f5f7fc}
+body{margin:0;padding:18px;background:radial-gradient(ellipse at 10% 0%,#ece9ff 0,transparent 36%),radial-gradient(ellipse at 95% 35%,#e5f6f3 0,transparent 28%),#f6f7ff}
 .app{max-width:980px;margin:auto}
-.intro{color:#68738a;margin:0 0 18px}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;padding:24px 28px;margin-bottom:20px;border-radius:22px;color:white;background:linear-gradient(115deg,#5146d8,#7865ee 58%,#a27af4);box-shadow:0 14px 34px #6255d52b}
+.hero:after{content:"";position:absolute;width:220px;height:220px;right:9%;top:-150px;border:1px solid #ffffff40;border-radius:50%;box-shadow:0 0 0 24px #ffffff0d,0 0 0 52px #ffffff0a}
+.hero-copy{position:relative;z-index:1}
+.hero-label{font-size:.72rem;font-weight:800;letter-spacing:.16em;color:#e2deff}
+.hero .hero-copy h2{margin:6px 0;font-size:1.55rem;letter-spacing:-.03em}
+.hero p{margin:0;color:#eeebff;font-size:.94rem}
+.hero-icon{z-index:1;font-size:3.3rem;filter:drop-shadow(0 6px 10px #32258655);transform:rotate(8deg)}
 .tabs,.actions,.items,.lots,.names,.results{display:flex;flex-wrap:wrap;gap:10px}
-.tabs{border-bottom:1px solid #e1e6f0;margin-bottom:20px}
+.tabs{gap:6px;padding:6px;margin-bottom:18px;border:1px solid #e8e8f4;border-radius:16px;background:#ffffffc9;box-shadow:0 4px 16px #30365b08}
 button,input,textarea{font:inherit}
-button{border:0;border-radius:12px;padding:10px 16px;background:#e9edf6;color:#35415b;font-weight:650;cursor:pointer;transition:transform .15s,background .2s}
-button:hover{transform:translateY(-1px);background:#dce4f5}
-button:disabled{opacity:.55;cursor:default;transform:none}
-.tab{border-radius:12px 12px 0 0;background:transparent;color:#778198}
-.tab.active{color:#5947dc;border-bottom:3px solid #6855e8}
-.panel{display:none}.panel.active{display:block}
-.card{background:white;border:1px solid #e8ebf3;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 8px 26px #2632510a}
-h2{font-size:1.35rem;margin:0 0 6px}h3{font-size:1rem;margin:0 0 12px}
-.muted,.status{color:#78839a;font-size:.94rem}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input,textarea{border:1px solid #dfe4ee;border-radius:11px;padding:10px 12px;background:white;color:#20283b}
-input:focus,textarea:focus{outline:2px solid #bcb3ff;border-color:#7969ed}
-.item{display:flex;align-items:center;gap:4px;background:#f0efff;color:#5543c8;border-radius:20px;padding:5px 7px 5px 12px}
-.item button{background:transparent;padding:3px 7px;color:#6255a8}
-.primary{background:#6855e8;color:white}.primary:hover{background:#5743d1}
-.danger{background:#fff0f0;color:#b24b54}
-.wheel-wrap{width:min(82vw,410px);margin:18px auto 10px;position:relative}
+button{border:0;border-radius:12px;padding:10px 16px;background:#eef0f8;color:#39415f;font-weight:700;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}
+button:hover{transform:translateY(-2px);background:#e2e5f2;box-shadow:0 5px 12px #35375b12}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b8afff;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.tab{border-radius:11px;background:transparent;color:#7b8299;padding:10px 17px}
+.tab:hover{background:#f1efff;color:#5d50bf;box-shadow:none}
+.tab.active{color:white;background:linear-gradient(120deg,#6354dc,#8a72ed);box-shadow:0 5px 12px #6855e83d}
+.panel{display:none}.panel.active{display:block;animation:appear .24s ease-out}
+@keyframes appear{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.card{background:#ffffffed;border:1px solid #e9eaf4;border-radius:20px;padding:22px;margin:12px 0;box-shadow:0 12px 34px #36375b0d}
+.card h2{font-size:1.35rem;letter-spacing:-.025em;margin:0 0 6px;color:#303653}
+h3{font-size:1rem;margin:0 0 12px}
+.muted,.status{color:#7b8299;font-size:.94rem}
+.muted{margin:0 0 16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{display:flex;align-items:center;gap:8px;color:#505873;font-weight:650}
+input,textarea,select{border:1px solid #e0e3ef;border-radius:12px;padding:10px 12px;background:#fff;color:#2d3450;transition:border-color .18s,box-shadow .18s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#9283ef;box-shadow:0 0 0 3px #9283ef20}
+.row>input[type=text],.row>input:not([type]){flex:1;min-width:180px}
+.item{display:flex;align-items:center;gap:4px;background:#f0efff;color:#5543c8;border:1px solid #e5e1ff;border-radius:20px;padding:5px 7px 5px 12px;font-weight:650}
+.item button{background:transparent;padding:2px 7px;color:#6255a8;box-shadow:none}
+.item button:hover{color:#d24964;background:#ffecef;transform:none}
+.primary{background:linear-gradient(120deg,#6354dc,#8370ed);color:white;box-shadow:0 5px 13px #6855e82b}
+.primary:hover{background:linear-gradient(120deg,#5748cc,#745fe0)}
+.danger{background:#fff0f2;color:#b94f63}
+.danger:hover{background:#ffe3e8}
+.actions{margin-top:16px}
+.wheel-wrap{width:min(82vw,410px);margin:22px auto 14px;padding:12px;border-radius:50%;background:radial-gradient(circle,#fff 58%,#efedff 59%,#f8f7ff 72%);position:relative}
 .wheel{width:100%;display:block;filter:drop-shadow(0 8px 12px #25304c20)}
-.pointer{position:absolute;z-index:2;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid #29334b}
+.pointer{position:absolute;z-index:2;left:50%;top:2px;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid #303653;filter:drop-shadow(0 2px 2px #30365335)}
 .wheel svg{width:100%;height:auto;transform-origin:50% 50%;transition:transform 5.2s cubic-bezier(.11,.68,.12,1)}
-.wheel-result{min-height:28px;text-align:center;font-size:1.1rem;font-weight:750;color:#5947dc}
-.lots{margin-top:14px}
-.lot{flex:1 1 95px;min-height:90px;background:#f1f3f9;border:1px solid #e4e8f1;border-radius:14px;font-size:1.2rem}
+.wheel-result{min-height:34px;text-align:center;font-size:1.12rem;font-weight:800;color:#5947dc}
+.lots{margin-top:16px}
+.lot{flex:1 1 95px;min-height:96px;background:linear-gradient(145deg,#f6f7fc,#eef0f8);border:1px solid #e4e8f1;border-radius:16px;font-size:1.05rem}
+.lot:hover{background:#e9e6ff;color:#5543c8}
 .lot.open{background:#f0edff;color:#5744d4;border-color:#cfc7ff}
-.lot.win{background:#e8f8ef;color:#187346;border-color:#bce8cb}
+.lot.win{background:linear-gradient(145deg,#e9fff2,#d9f6e5);color:#187346;border-color:#bce8cb}
 .lot.lose{background:#f4f5f8;color:#7a8497}
-.grid{width:100%;overflow-x:auto}
+.status{padding:10px 13px;margin:14px 0 6px;border-radius:12px;background:#f5f6fb}
+.grid{width:100%;overflow-x:auto;border:1px solid #edf0f7;border-radius:16px;background:linear-gradient(180deg,#fff,#fbfbff);padding:10px}
 .ladder-svg{display:block;width:100%;min-width:360px;max-height:620px}
+.names{margin:14px 0 10px}
 .names button,.results .result{flex:1 1 90px}
-.names button{background:#f0efff;color:#5543c8}
-.result{background:#f2f5fa;border-radius:12px;padding:10px;text-align:center}
-.result b{display:block;color:#5543c8;margin-top:3px}
+.names button{background:#f0efff;color:#5543c8;border:1px solid #e4e0ff}
+.names button:hover{background:#e7e2ff}
+.result{background:#f6f7fc;border:1px solid #e9ebf4;border-radius:13px;padding:12px;text-align:center;color:#505873}
+.result b{display:block;color:#5543c8;margin-top:4px}
 .all-results{margin-top:12px}
 .player-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
-.player-field{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.player-field{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:1px solid #edf0f7;border-radius:14px;background:#fafaff}
 .player-field input{width:100%;min-width:0}
 .ladder-bottom{display:grid;gap:8px;margin-top:8px}
-.ladder-bottom span{min-width:0;text-align:center;font-size:.88rem;color:#59647c;overflow-wrap:anywhere}
-@media(max-width:560px){body{padding:10px}.card{padding:14px}.tabs{gap:0}.tab{padding:9px 10px;font-size:.9rem}.actions button{flex:1}.wheel-wrap{width:min(82vw,340px)}}
+.ladder-bottom span{min-width:0;text-align:center;font-size:.88rem;font-weight:650;color:#59647c;overflow-wrap:anywhere}
+@media(max-width:560px){body{padding:10px}.hero{padding:18px;border-radius:18px}.hero .hero-copy h2{font-size:1.23rem}.hero p{font-size:.85rem}.hero-icon{font-size:2.5rem}.card{padding:15px;border-radius:17px}.tabs{gap:3px;padding:4px}.tab{flex:1;padding:9px 5px;font-size:.88rem}.actions{gap:7px}.actions button{flex:1;padding:10px 9px}.wheel-wrap{width:min(82vw,340px)}.player-field{padding:8px;gap:6px}.row label{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <main class="app">
-<p class="intro">친구들과 함께 즐겨요. 결과는 이 기기에서 무작위로 결정됩니다.</p>
+<header class="hero"><div class="hero-copy"><span class="hero-label">TODAY'S MINI GAMES</span><h2>오늘의 행운을 뽑아봐요!</h2><p>친구들과 함께 즐기는 세 가지 랜덤 게임</p></div><span class="hero-icon" aria-hidden="true">🎲</span></header>
 <nav class="tabs" aria-label="게임 선택">
 <button class="tab active" data-tab="roulette">🎯 룰렛</button>
 <button class="tab" data-tab="draw">🎟️ 제비뽑기</button>
