@@ -62,6 +62,33 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#9283ef;box-sh
 .lot.open{background:#f0edff;color:#5744d4;border-color:#cfc7ff}
 .lot.win{background:linear-gradient(145deg,#e9fff2,#d9f6e5);color:#187346;border-color:#bce8cb}
 .lot.lose{background:#f4f5f8;color:#7a8497}
+.participant-bar,.history-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px;color:#59617c}
+.participant-list{display:flex;flex-wrap:wrap;gap:8px;min-height:38px}
+.participant-chip{padding:7px 12px;border:1px solid #e5e1ff;border-radius:999px;background:#f5f3ff;color:#6255bd}
+.participant-chip.selected{background:#6855e8;color:white;border-color:#6855e8}
+.draw-box{position:relative;min-height:180px;margin-top:16px;padding:22px;border:7px solid #845631;border-radius:20px;background:linear-gradient(145deg,#c9945d,#a96d3e);box-shadow:inset 0 5px 0 #e0b47f,0 12px 24px #5f47251c}
+.draw-box:before{content:"";position:absolute;inset:8px;border:1px solid #f0c58c77;border-radius:10px;pointer-events:none}
+.draw-box.shaking{animation:box-shake .12s linear 6}
+@keyframes box-shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-7px) rotate(-1deg)}75%{transform:translateX(7px) rotate(1deg)}}
+.lots{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:11px}
+.lot{display:flex;min-width:0;min-height:102px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 5px;border:1px solid #e4d7b6;border-radius:11px;background:linear-gradient(145deg,#fffdf5,#f7edcf);color:#716044;box-shadow:0 4px 8px #553c241c}
+.lot:hover{background:#fff8df;color:#5543c8}
+.lot .paper-tag{font-size:.63rem;letter-spacing:.08em;color:#9b8968}
+.lot .paper-mark{font-size:1.6rem;line-height:1.1}
+.lot .paper-result{font-size:.76rem;font-weight:750}
+.lot.open{background:linear-gradient(145deg,#fff,#f3f0ff);color:#5146a8;border-color:#b9aefa}
+.lot.win{background:linear-gradient(145deg,#e9fff2,#d9f6e5);color:#187346;border-color:#9cdbb1}
+.lot.lose{background:linear-gradient(145deg,#f6f7fa,#e9ebf1);color:#70798c;border-color:#d4d8e2}
+.draw-empty{position:relative;padding:26px 8px;text-align:center;color:#fff4df;font-weight:700}
+.history-card{margin-top:16px;padding:16px;border:1px solid #ececf5;border-radius:16px;background:#fbfbff}
+.history-heading{margin:0 0 8px}
+.history-heading h3{margin:0;color:#3d4562}
+.history-heading span{font-size:.86rem;color:#838aa0}
+.lot-history{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.lot-history li{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;background:white;border:1px solid #eceef5;color:#59617c}
+.history-number{font-size:.8rem;color:#9298aa;min-width:52px}
+.history-name{flex:1;font-weight:700}
+.history-win{color:#18804a;font-weight:750}.history-lose{color:#7d8495;font-weight:700}
 .status{padding:10px 13px;margin:14px 0 6px;border-radius:12px;background:#f5f6fb}
 .grid{width:100%;overflow-x:auto;border:1px solid #edf0f7;border-radius:16px;background:linear-gradient(180deg,#fff,#fbfbff);padding:10px}
 .ladder-svg{display:block;width:100%;min-width:360px;max-height:620px}
@@ -98,10 +125,14 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#9283ef;box-sh
 <div class="actions"><button class="primary" id="spin">룰렛 시작</button><button id="spin-again">다시 하기</button><button class="danger" id="wheel-reset">초기화</button></div>
 </div></section>
 <section class="panel" id="draw">
-<div class="card"><h2>제비뽑기</h2><p class="muted">당첨 제비를 무작위로 섞습니다. 제비를 누르기 전에는 결과를 볼 수 없어요.</p>
-<div class="row"><label>참가자 <input id="people-count" type="number" min="1" max="60" value="8" style="width:82px"></label><label>당첨자 <input id="winner-count" type="number" min="0" max="60" value="2" style="width:82px"></label><button class="primary" id="make-lots">제비 만들기</button></div>
-<p class="status" id="lot-status" aria-live="polite">참가자와 당첨자 수를 정하고 제비를 만들어 주세요.</p><div class="lots" id="lots"></div>
-<div class="actions" style="margin-top:14px"><button id="lot-again">다시 섞기</button><button class="danger" id="lot-reset">초기화</button></div>
+<div class="card"><h2>제비뽑기</h2><p class="muted">참가자 이름을 등록하고, 제비를 흔들어 한 장씩 뽑아보세요.</p>
+<div class="row"><input id="player-name" type="text" maxlength="24" placeholder="참가자 이름 입력"><button id="add-player">참가자 추가</button><button class="danger" id="remove-player" disabled>선택 삭제</button></div>
+<div class="participant-bar"><strong id="participant-count">참가자 0명</strong><span id="participant-help">삭제할 이름을 선택하세요</span></div><div class="participant-list" id="participants"></div>
+<div class="row" style="margin-top:14px"><label>당첨 인원 <input id="winner-count" type="number" min="1" max="60" value="2" style="width:82px"></label><button class="primary" id="make-lots">제비 만들기</button><button id="shake-box" disabled>상자 흔들기</button></div>
+<p class="status" id="lot-status" aria-live="polite">참가자를 추가한 뒤 제비를 만들어 주세요.</p>
+<div class="draw-box" id="draw-box"><div class="lots" id="lots"></div><div class="draw-empty" id="draw-empty">🎟️ 제비 상자를 준비해 주세요</div></div>
+<div class="history-card"><div class="history-heading"><h3>뽑기 결과</h3><span id="draw-progress">아직 뽑은 제비가 없습니다</span></div><ol class="lot-history" id="lot-history"></ol></div>
+<div class="actions"><button id="lot-again" disabled>다시 뽑기</button><button class="danger" id="lot-reset">초기화</button></div>
 </div></section>
 <section class="panel" id="ladder">
 <div class="card"><h2>사다리타기</h2><p class="muted">참가자 수와 난이도를 정한 뒤 이름과 결과를 입력하세요.</p>
@@ -176,26 +207,109 @@ $("wheel-reset").addEventListener("click",()=>{
 });
 renderWheel();
 
-let lotWinners=[],lotOpened=new Set();
-function drawLots(){
-  const people=Number($("people-count").value),winners=Number($("winner-count").value);
-  if(!Number.isInteger(people)||people<1||people>60||!Number.isInteger(winners)||winners<0||winners>people){
-    $("lot-status").textContent="참가자는 1~60명, 당첨자는 0~참가자 수로 입력해 주세요.";return false;
-  }
-  lotWinners=Array(people).fill(false);shuffled(Array.from({length:people},(_,i)=>i)).slice(0,winners).forEach(i=>lotWinners[i]=true);
-  lotOpened=new Set();$("lots").replaceChildren();
-  lotWinners.forEach((won,index)=>{
-    const button=document.createElement("button");button.className="lot";button.textContent=`제비 ${String(index+1).padStart(2,"0")}`;
-    button.addEventListener("click",()=>{
-      if(lotOpened.has(index))return;lotOpened.add(index);button.classList.add("open",won?"win":"lose");
-      button.textContent=won?"🎉 당첨!":"다음 기회에";button.disabled=true;
-      $("lot-status").textContent=`확인한 제비 ${lotOpened.size} / ${lotWinners.length}`;
-    });$("lots").append(button);
-  });
-  $("lot-status").textContent=`제비 ${people}개를 준비했어요. 하나씩 눌러 결과를 확인하세요.`;return true;
+let players=[],selectedPlayer="",lotEntries=[],lotOpened=new Set(),lotStarted=false,lotShaking=false,lotTarget=0;
+function updateLotControls(){
+  const canEdit=!lotStarted&&!lotShaking;
+  $("player-name").disabled=!canEdit;$("add-player").disabled=!canEdit;
+  $("remove-player").disabled=!canEdit||!selectedPlayer;$("winner-count").disabled=lotStarted||lotShaking;
+  $("make-lots").disabled=lotStarted||lotShaking;$("shake-box").disabled=!lotStarted||lotShaking||lotOpened.size===lotEntries.length;
+  $("lot-again").disabled=!lotStarted||lotShaking;$("lot-reset").disabled=lotShaking;
 }
+function renderPlayers(){
+  const list=$("participants");list.replaceChildren();
+  players.forEach(name=>{
+    const chip=document.createElement("button");chip.className="participant-chip"+(selectedPlayer===name?" selected":"");
+    chip.textContent=name;chip.setAttribute("aria-pressed",String(selectedPlayer===name));chip.disabled=lotStarted||lotShaking;
+    chip.addEventListener("click",()=>{selectedPlayer=selectedPlayer===name?"":name;renderPlayers();updateLotControls()});
+    list.append(chip);
+  });
+  updateParticipantCount();
+  $("participant-help").textContent=lotStarted?"명단을 바꾸려면 초기화해 주세요.":"삭제할 이름을 선택하세요.";
+  updateLotControls();
+}
+function updateParticipantCount(){
+  const remaining=lotStarted?lotEntries.length-lotOpened.size:0;
+  $("participant-count").textContent=`참가자: ${players.length}명 · 남은 제비: ${remaining}개 · 뽑은 제비: ${lotOpened.size}개`;
+}
+function addPlayer(){
+  if(lotStarted||lotShaking)return;
+  const input=$("player-name"),name=input.value.trim();
+  if(!name)return;
+  if(players.includes(name)){$("lot-status").textContent="이미 등록된 이름입니다.";return}
+  if(players.length>=60){$("lot-status").textContent="참가자는 최대 60명까지 등록할 수 있어요.";return}
+  players.push(name);selectedPlayer="";input.value="";$("lot-status").textContent=`${name} 참가자를 추가했어요.`;
+  renderPlayers();input.focus();
+}
+function drawLots(){
+  if(lotShaking)return false;
+  const winners=Number($("winner-count").value);
+  if(players.length<2){$("lot-status").textContent="참가자를 2명 이상 등록해 주세요.";return false}
+  if(!Number.isInteger(winners)||winners<1||winners>players.length){
+    $("lot-status").textContent=`당첨 인원은 1~${players.length}명으로 입력해 주세요.`;return false;
+  }
+  lotTarget=winners;lotEntries=shuffled(players.map(name=>({name,won:false})));
+  shuffled(lotEntries.map((_,index)=>index)).slice(0,lotTarget).forEach(index=>lotEntries[index].won=true);
+  lotOpened=new Set();lotStarted=true;$("lot-history").replaceChildren();$("draw-empty").hidden=true;
+  $("draw-progress").textContent=`뽑은 0 / ${lotEntries.length} · 당첨 0 / ${lotTarget}`;
+  $("lot-status").textContent=`제비 ${lotEntries.length}개를 준비했어요. 상자를 흔든 뒤 원하는 제비를 눌러보세요.`;
+  renderLots();renderPlayers();updateLotControls();return true;
+}
+function renderLots(){
+  const box=$("lots");box.replaceChildren();
+  lotEntries.forEach((entry,index)=>{
+    const button=document.createElement("button"),opened=lotOpened.has(index);
+    button.className="lot"+(opened?` open ${entry.won?"win":"lose"}`:"");
+    const tag=document.createElement("span");tag.className="paper-tag";tag.textContent=`제비 ${String(index+1).padStart(2,"0")}`;
+    const mark=document.createElement("strong");mark.className="paper-mark";mark.textContent=opened?entry.name:"?";
+    const result=document.createElement("span");result.className="paper-result";result.textContent=opened?(entry.won?"🎉 당첨":"꽝"):"열어보기";
+    button.append(tag,mark,result);button.disabled=opened||lotShaking;
+    if(!opened)button.addEventListener("click",()=>revealLot(index));
+    box.append(button);
+  });
+}
+function revealLot(index){
+  if(!lotStarted||lotShaking||lotOpened.has(index))return;
+  const entry=lotEntries[index];lotOpened.add(index);
+  const row=document.createElement("li"),number=document.createElement("span"),name=document.createElement("span"),result=document.createElement("span");
+  number.className="history-number";number.textContent=`${lotOpened.size}번째`;
+  name.className="history-name";name.textContent=entry.name;
+  result.className=entry.won?"history-win":"history-lose";result.textContent=entry.won?"🎉 당첨":"꽝";
+  row.append(number,name,result);$("lot-history").append(row);
+  updateParticipantCount();
+  renderLots();
+  const wonCount=lotEntries.filter((ticket,i)=>ticket.won&&lotOpened.has(i)).length;
+  $("draw-progress").textContent=`뽑은 ${lotOpened.size} / ${lotEntries.length} · 당첨 ${wonCount} / ${lotTarget}`;
+  $("lot-status").textContent=lotOpened.size===lotEntries.length?"모든 제비를 확인했어요!":`${entry.name}: ${entry.won?"당첨!":"꽝"} · 남은 제비 ${lotEntries.length-lotOpened.size}개`;
+  updateLotControls();
+}
+function shakeBox(){
+  if(!lotStarted||lotShaking||lotOpened.size===lotEntries.length)return;
+  lotShaking=true;$("lot-status").textContent="상자를 흔들어 제비를 섞는 중…";updateLotControls();renderLots();
+  const box=$("draw-box");box.classList.remove("shaking");void box.offsetWidth;box.classList.add("shaking");
+  window.setTimeout(()=>{
+    const slots=[],pending=[];
+    lotEntries.forEach((entry,index)=>{if(!lotOpened.has(index)){slots.push(index);pending.push(entry)}});
+    const mixed=shuffled(pending);slots.forEach((slot,index)=>lotEntries[slot]=mixed[index]);
+    box.classList.remove("shaking");lotShaking=false;renderLots();updateLotControls();
+    $("lot-status").textContent="제비를 섞었어요. 원하는 제비를 선택하세요.";
+  },720);
+}
+$("add-player").addEventListener("click",addPlayer);
+$("player-name").addEventListener("keydown",event=>{if(event.key==="Enter")addPlayer()});
+$("remove-player").addEventListener("click",()=>{
+  if(!selectedPlayer||lotStarted||lotShaking)return;
+  players=players.filter(name=>name!==selectedPlayer);selectedPlayer="";$("lot-status").textContent="선택한 참가자를 삭제했어요.";renderPlayers();
+});
 $("make-lots").addEventListener("click",drawLots);$("lot-again").addEventListener("click",drawLots);
-$("lot-reset").addEventListener("click",()=>{lotWinners=[];lotOpened=new Set();$("lots").replaceChildren();$("lot-status").textContent="참가자와 당첨자 수를 정하고 제비를 만들어 주세요."});
+$("shake-box").addEventListener("click",shakeBox);
+$("lot-reset").addEventListener("click",()=>{
+  if(lotShaking)return;
+  players=[];selectedPlayer="";lotEntries=[];lotOpened=new Set();lotStarted=false;lotTarget=0;
+  $("player-name").value="";$("winner-count").value="2";$("lots").replaceChildren();$("lot-history").replaceChildren();
+  $("draw-empty").hidden=false;$("draw-progress").textContent="아직 뽑은 제비가 없습니다";
+  $("lot-status").textContent="참가자를 추가한 뒤 제비를 만들어 주세요.";renderPlayers();
+});
+renderPlayers();
 
 let ladderNames=[],ladderOutcomes=[],rungs=[],ladderRows=15,ladderReady=false,ladderBusy=false;
 function setupPlayers(){
