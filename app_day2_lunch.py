@@ -51,6 +51,11 @@ input:focus,textarea:focus{outline:2px solid #bcb3ff;border-color:#7969ed}
 .result{background:#f2f5fa;border-radius:12px;padding:10px;text-align:center}
 .result b{display:block;color:#5543c8;margin-top:3px}
 .all-results{margin-top:12px}
+.player-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+.player-field{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.player-field input{width:100%;min-width:0}
+.ladder-bottom{display:grid;gap:8px;margin-top:8px}
+.ladder-bottom span{min-width:0;text-align:center;font-size:.88rem;color:#59647c;overflow-wrap:anywhere}
 @media(max-width:560px){body{padding:10px}.card{padding:14px}.tabs{gap:0}.tab{padding:9px 10px;font-size:.9rem}.actions button{flex:1}.wheel-wrap{width:min(82vw,340px)}}
 </style>
 </head>
@@ -77,20 +82,13 @@ input:focus,textarea:focus{outline:2px solid #bcb3ff;border-color:#7969ed}
 <div class="actions" style="margin-top:14px"><button id="lot-again">다시 섞기</button><button class="danger" id="lot-reset">초기화</button></div>
 </div></section>
 <section class="panel" id="ladder">
-<div class="card"><h2>사다리타기</h2><p class="muted">참가자와 결과를 한 줄씩 입력하세요. 두 목록의 개수가 같아야 합니다.</p>
-<div class="row" style="align-items:stretch">
-<label style="flex:1 1 220px">참가자 이름<textarea id="ladder-names" rows="5" style="width:100%;display:block;margin-top:6px">민수
-지수
-현우
-수빈</textarea></label>
-<label style="flex:1 1 220px">결과 항목<textarea id="ladder-outcomes" rows="5" style="width:100%;display:block;margin-top:6px">간식 사기
-꽝
-간식 사기
-오늘의 행운</textarea></label>
-</div>
-<div class="actions" style="margin-top:12px"><button class="primary" id="make-ladder">사다리 시작</button><button id="ladder-again">다시 하기</button><button class="danger" id="ladder-reset">초기화</button><button id="show-all">전체 결과 보기</button></div>
+<div class="card"><h2>사다리타기</h2><p class="muted">참가자 수와 난이도를 정한 뒤 이름과 결과를 입력하세요.</p>
+<div class="row"><label>참가 인원 <select id="player-count"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+<label>난이도 <select id="ladder-level"><option value="easy">쉬움</option><option value="normal" selected>보통</option><option value="hard">어려움</option></select></label><button id="set-players">인원 설정</button></div>
+<div class="player-fields" id="player-fields"></div>
+<div class="actions" style="margin-top:12px"><button class="primary" id="make-ladder">사다리 생성</button><button id="ladder-again">다시 하기</button><button class="danger" id="ladder-reset">초기화</button><button id="show-all">전체 결과</button></div>
 <p class="status" id="ladder-status" aria-live="polite">사다리를 시작한 뒤 참가자 이름을 눌러 보세요.</p>
-<div class="names" id="ladder-names-buttons"></div><div class="grid" id="ladder-grid"></div><div class="results all-results" id="all-results"></div>
+<div class="names" id="ladder-names-buttons"></div><div class="grid" id="ladder-grid"></div><div class="ladder-bottom" id="ladder-bottom"></div><div class="results all-results" id="all-results"></div>
 </div></section>
 </main>
 <script>
@@ -107,19 +105,18 @@ function shuffled(values){
   for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}
   return a;
 }
-function escapeText(value){return value.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{
   document.querySelectorAll(".tab,.panel").forEach(el=>el.classList.remove("active"));
   button.classList.add("active");$(button.dataset.tab).classList.add("active");
 }));
 
-let wheelItems=["민수","지수","현우","수빈"],wheelBusy=false,wheelRotation=0;
+let wheelItems=["민수","지수","현우","수빈"],wheelBusy=false,wheelRotation=0,wheelRunId=0;
 function renderWheel(){
   const chips=$("wheel-items");chips.replaceChildren();
   wheelItems.forEach((name,index)=>{
     const chip=document.createElement("span");chip.className="item";chip.append(document.createTextNode(name));
     const remove=document.createElement("button");remove.textContent="×";remove.setAttribute("aria-label",name+" 삭제");
-    remove.addEventListener("click",()=>{if(wheelBusy)return;wheelItems.splice(index,1);renderWheel()});
+    remove.addEventListener("click",()=>{if(wheelBusy)return;wheelItems.splice(index,1);$("wheel-result").textContent="";renderWheel()});
     chip.append(remove);chips.append(chip);
   });
   const svg=$("wheel-svg"),slice=360/wheelItems.length;svg.replaceChildren();
@@ -137,22 +134,22 @@ function renderWheel(){
 }
 function spinWheel(){
   if(wheelBusy||wheelItems.length<2){$("wheel-result").textContent=wheelItems.length<2?"항목을 2개 이상 추가해 주세요.":"";return}
-  wheelBusy=true;$("spin").disabled=true;$("spin-again").disabled=true;$("wheel-result").textContent="룰렛이 돌아가고 있어요…";
+  wheelBusy=true;$("spin").disabled=true;$("spin-again").disabled=true;$("wheel-result").textContent="룰렛이 돌아가고 있어요…";const runId=++wheelRunId;
   const selected=randomInt(wheelItems.length),slice=360/wheelItems.length,center=-90+(selected+.5)*slice;
   const target=wheelRotation+360*6+(( -90-center)%360+360)%360;
   const svg=$("wheel-svg");svg.style.transition="none";svg.style.transform=`rotate(${wheelRotation}deg)`;void svg.getBoundingClientRect();
   svg.style.transition="transform 5.2s cubic-bezier(.11,.68,.12,1)";svg.style.transform=`rotate(${target}deg)`;wheelRotation=target%360;
-  svg.addEventListener("transitionend",function done(){svg.removeEventListener("transitionend",done);wheelBusy=false;$("spin").disabled=false;$("spin-again").disabled=false;$("wheel-result").textContent=`🎉 결과: ${wheelItems[selected]}`},{once:true});
+  svg.addEventListener("transitionend",function done(){svg.removeEventListener("transitionend",done);if(runId!==wheelRunId)return;wheelBusy=false;$("spin").disabled=false;$("spin-again").disabled=false;$("wheel-result").textContent=`🎉 결과: ${wheelItems[selected]}`},{once:true});
 }
 $("add-item").addEventListener("click",()=>{
   const input=$("wheel-input"),name=input.value.trim();
-  if(!name)return;if(wheelItems.length>=12){$("wheel-result").textContent="룰렛에는 최대 12개까지 추가할 수 있어요.";return}
+  if(wheelBusy||!name)return;if(wheelItems.length>=12){$("wheel-result").textContent="룰렛에는 최대 12개까지 추가할 수 있어요.";return}
   wheelItems.push(name);input.value="";$("wheel-result").textContent="";renderWheel();
 });
 $("wheel-input").addEventListener("keydown",event=>{if(event.key==="Enter")$("add-item").click()});
 $("spin").addEventListener("click",spinWheel);$("spin-again").addEventListener("click",spinWheel);
 $("wheel-reset").addEventListener("click",()=>{
-  wheelBusy=false;wheelRotation=0;$("wheel-svg").style.transition="none";$("wheel-svg").style.transform="rotate(0deg)";
+  wheelRunId++;wheelBusy=false;wheelRotation=0;$("wheel-svg").style.transition="none";$("wheel-svg").style.transform="rotate(0deg)";
   $("wheel-result").textContent="";$("spin").disabled=false;$("spin-again").disabled=false;
 });
 renderWheel();
@@ -178,24 +175,39 @@ function drawLots(){
 $("make-lots").addEventListener("click",drawLots);$("lot-again").addEventListener("click",drawLots);
 $("lot-reset").addEventListener("click",()=>{lotWinners=[];lotOpened=new Set();$("lots").replaceChildren();$("lot-status").textContent="참가자와 당첨자 수를 정하고 제비를 만들어 주세요."});
 
-let ladderNames=[],ladderOutcomes=[],rungs=[],ladderReady=false,ladderBusy=false;
-function readLines(id){return $(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
-function makeLadder(){
-  const names=readLines("ladder-names"),outcomes=readLines("ladder-outcomes");
-  if(names.length<2||names.length>12||outcomes.length!==names.length){
-    $("ladder-status").textContent="참가자와 결과를 각각 2~12개, 같은 개수로 입력해 주세요.";return false;
+let ladderNames=[],ladderOutcomes=[],rungs=[],ladderRows=15,ladderReady=false,ladderBusy=false;
+function setupPlayers(){
+  if(ladderBusy)return;
+  const count=Number($("player-count").value),fields=$("player-fields");
+  const currentNames=[...fields.querySelectorAll('[data-name="true"]')].map(input=>input.value);
+  const currentOutcomes=[...fields.querySelectorAll('[data-outcome="true"]')].map(input=>input.value);
+  const names=currentNames.length?currentNames:ladderNames,outcomes=currentOutcomes.length?currentOutcomes:ladderOutcomes;
+  ladderReady=false;ladderBusy=false;$("all-results").replaceChildren();$("ladder-grid").replaceChildren();
+  $("ladder-names-buttons").replaceChildren();$("ladder-bottom").replaceChildren();fields.replaceChildren();
+  for(let i=0;i<count;i++){
+    const row=document.createElement("div");row.className="player-field";
+    const name=document.createElement("input");name.maxLength=24;name.placeholder=`참가자 ${i+1}`;name.value=names[i]||`참가자 ${i+1}`;name.dataset.name="true";
+    const outcome=document.createElement("input");outcome.maxLength=32;outcome.placeholder=`결과 ${i+1}`;outcome.value=outcomes[i]||`결과 ${i+1}`;outcome.dataset.outcome="true";
+    row.append(name,outcome);fields.append(row);
   }
-  ladderNames=names;ladderOutcomes=outcomes;rungs=[];
-  const rows=Math.max(8,names.length*2);
-  for(let row=0;row<rows;row++){
-    const edges=shuffled(Array.from({length:names.length-1},(_,i)=>i));let used=new Set();
-    edges.forEach(edge=>{if(!used.has(edge)&&!used.has(edge+1)&&randomInt(3)===0){rungs.push({row,edge});used.add(edge);used.add(edge+1)}});
+  $("ladder-status").textContent="이름과 결과를 확인하고 사다리를 생성하세요.";
+}
+function makeLadder(){
+  if(ladderBusy)return false;
+  ladderNames=[...$("player-fields").querySelectorAll('[data-name="true"]')].map(input=>input.value.trim());
+  ladderOutcomes=[...$("player-fields").querySelectorAll('[data-outcome="true"]')].map(input=>input.value.trim());
+  if(ladderNames.some((name,i)=>!name||!ladderOutcomes[i])){
+    $("ladder-status").textContent="참가자 이름과 결과를 모두 입력해 주세요.";return false;
+  }
+  ladderRows={easy:8,normal:15,hard:25}[$("ladder-level").value];rungs=[];
+  for(let row=0;row<ladderRows;row++){
+    const edge=randomInt(ladderNames.length-1);rungs.push({row,edge});
   }
   ladderReady=true;ladderBusy=false;$("all-results").replaceChildren();$("ladder-status").textContent="참가자 이름을 누르면 경로를 따라갑니다.";
   renderLadder();return true;
 }
 function walk(start){
-  let col=start;const points=[],count=ladderNames.length,rows=Math.max(8,count*2),width=Math.max(560,count*100),height=520,pad=40,step=(width-2*pad)/(count-1),top=24,bottom=height-24,rowH=(bottom-top)/(rows+1);
+  let col=start;const points=[],count=ladderNames.length,rows=ladderRows,width=Math.max(560,count*100),height=520,pad=40,step=(width-2*pad)/(count-1),top=24,bottom=height-24,rowH=(bottom-top)/(rows+1);
   const x=i=>pad+i*step;
   points.push([x(col),top]);
   for(let row=0;row<rows;row++){
@@ -207,17 +219,19 @@ function walk(start){
 }
 function renderLadder(){
   const namesBox=$("ladder-names-buttons");namesBox.replaceChildren();
-  const width=Math.max(560,ladderNames.length*100),height=520,pad=40,step=(width-2*pad)/(ladderNames.length-1),rows=Math.max(8,ladderNames.length*2),top=24,bottom=height-24,rowH=(bottom-top)/(rows+1);
+  const width=Math.max(560,ladderNames.length*100),height=520,pad=40,step=(width-2*pad)/(ladderNames.length-1),rows=ladderRows,top=24,bottom=height-24,rowH=(bottom-top)/(rows+1);
   ladderNames.forEach((name,index)=>{const b=document.createElement("button");b.textContent=name;b.addEventListener("click",()=>traceLadder(index));namesBox.append(b)});
   let svg=`<svg class="ladder-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="사다리 경로">`;
   for(let i=0;i<ladderNames.length;i++){const x=pad+i*step;svg+=`<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="#cbd2e2" stroke-width="3" stroke-linecap="round"/>`}
   rungs.forEach(r=>{const y=top+(r.row+1)*rowH;svg+=`<line x1="${pad+r.edge*step}" y1="${y}" x2="${pad+(r.edge+1)*step}" y2="${y}" stroke="#9ca7bd" stroke-width="4" stroke-linecap="round"/>`});
   svg+="</svg>";$("ladder-grid").innerHTML=svg;
+  const bottomLabels=$("ladder-bottom");bottomLabels.replaceChildren();bottomLabels.style.gridTemplateColumns=`repeat(${ladderOutcomes.length},minmax(0,1fr))`;
+  ladderOutcomes.forEach(outcome=>{const label=document.createElement("span");label.textContent=outcome;bottomLabels.append(label)});
 }
 function traceLadder(index){
   if(!ladderReady||ladderBusy)return;ladderBusy=true;$("all-results").replaceChildren();$("ladder-status").textContent=`${ladderNames[index]}의 경로를 따라가는 중…`;
   const route=walk(index),svg=$("ladder-grid").querySelector("svg"),pathData=route.points.map((p,i)=>`${i?"L":"M"}${p[0]} ${p[1]}`).join(" ");
-  const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",pathData);path.setAttribute("fill","none");path.setAttribute("stroke",colors[index%colors.length]);path.setAttribute("stroke-width","5");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("stroke-dasharray",String(path.getTotalLength()));path.setAttribute("stroke-dashoffset",String(path.getTotalLength()));svg.append(path);
+  const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",pathData);path.setAttribute("fill","none");path.setAttribute("stroke",colors[index%colors.length]);path.setAttribute("stroke-width","5");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");svg.append(path);const pathLength=path.getTotalLength();path.setAttribute("stroke-dasharray",String(pathLength));path.setAttribute("stroke-dashoffset",String(pathLength));
   const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");dot.setAttribute("r","7");dot.setAttribute("fill",colors[index%colors.length]);svg.append(dot);
   const motion=document.createElementNS("http://www.w3.org/2000/svg","animateMotion");motion.setAttribute("dur","2.3s");motion.setAttribute("path",pathData);motion.setAttribute("fill","freeze");dot.append(motion);motion.beginElement();
   requestAnimationFrame(()=>{path.style.transition="stroke-dashoffset 2.3s ease";path.setAttribute("stroke-dashoffset","0")});
@@ -225,11 +239,15 @@ function traceLadder(index){
 }
 $("make-ladder").addEventListener("click",makeLadder);
 $("ladder-again").addEventListener("click",makeLadder);
+$("set-players").addEventListener("click",setupPlayers);
 $("ladder-reset").addEventListener("click",()=>{
-  ladderReady=false;ladderBusy=false;$("ladder-grid").replaceChildren();$("ladder-names-buttons").replaceChildren();$("all-results").replaceChildren();$("ladder-status").textContent="사다리를 시작한 뒤 참가자 이름을 눌러 보세요.";
+  if(ladderBusy)return;
+  $("player-count").value="4";$("ladder-level").value="normal";ladderNames=[];ladderOutcomes=[];rungs=[];
+  $("player-fields").replaceChildren();
+  setupPlayers();$("ladder-status").textContent="참가자 이름과 결과를 입력하세요.";
 });
 $("show-all").addEventListener("click",()=>{
-  if(!ladderReady){$("ladder-status").textContent="먼저 사다리를 시작해 주세요.";return}
+  if(ladderBusy)return;if(!ladderReady){$("ladder-status").textContent="먼저 사다리를 시작해 주세요.";return}
   const results=$("all-results");results.replaceChildren();
   ladderNames.forEach((name,index)=>{
     const route=walk(index),card=document.createElement("div");card.className="result";card.append(document.createTextNode(name));
@@ -237,6 +255,7 @@ $("show-all").addEventListener("click",()=>{
   });
   $("ladder-status").textContent="전체 참가자의 결과입니다.";
 });
+setupPlayers();
 </script>
 </body>
 </html>
